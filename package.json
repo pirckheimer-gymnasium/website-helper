@@ -2,7 +2,7 @@
   "name": "pgn-website-helper",
   "displayName": "PGN Website Helper",
   "description": "Some helper commands to build the website of the Pirckheimer-Gymnasium.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "GPL-3.0-only",
   "publisher": "JosefFriedrich",
   "repository": {
@@ -39,6 +39,14 @@
     "typescript": "^7.0.2",
     "npm-check-updates": "^23.1.1"
   },
+  "extensionPack": [
+    "bradlc.vscode-tailwindcss",
+    "karunamurti.tera",
+    "nefrob.vscode-just-syntax",
+    "redhat.vscode-yaml",
+    "tamasfe.even-better-toml",
+    "tomoki1207.pdf"
+  ],
   "contributes": {
     "commands": [
       {
