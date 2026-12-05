@@ -12,12 +12,14 @@
     "compile": "tsc -p .",
     "watch": "tsc -p . --watch",
     "test": "tsc -p . && node out/test.js",
-    "vscode:prepublish": "npm run compile"
+    "vscode:prepublish": "npm run compile",
+    "format": "oxfmt --write ./src"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@types/vscode": "^1.80.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "oxfmt": "^0.81.0"
   },
   "contributes": {
     "commands": [
