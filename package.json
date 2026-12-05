@@ -27,14 +27,17 @@
     "test": "tsc -p . && node out/test.js",
     "vscode:prepublish": "npm run compile",
     "format": "oxfmt --write ./src",
-    "publish": "vsce publish"
+    "publish": "vsce publish",
+    "update": "ncu",
+    "upgrade": "ncu -u"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@types/vscode": "^1.80.0",
     "@vscode/vsce": "^4.1.1",
     "oxfmt": "^0.81.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "npm-check-updates": "^23.1.1"
   },
   "contributes": {
     "commands": [

@@ -3,3 +3,12 @@ format:
 
 publish:
     npm run publish
+
+install:
+    npm install
+
+update:
+    npm run update
+
+upgrade:
+    npm run update

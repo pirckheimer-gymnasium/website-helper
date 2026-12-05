@@ -7,12 +7,16 @@ export interface SpanMatch {
   text: string
 }
 
-/** Umgibt Text mit dem Aufruf der Tera-Komponente antisearch. */
+/**
+ * Umgibt Text mit dem Aufruf der Tera-Komponente antisearch.
+ */
 export function wrap(text: string): string {
   return `{{ <antisearch text="${text}" /> }}`
 }
 
-/** Alle Antisearch-Aufrufe eines Textes. */
+/**
+ * Alle Antisearch-Aufrufe eines Textes.
+ */
 export function findSpans(source: string): SpanMatch[] {
   const result: SpanMatch[] = []
   for (const m of source.matchAll(CALL)) {
@@ -21,7 +25,9 @@ export function findSpans(source: string): SpanMatch[] {
   return result
 }
 
-/** Ersetzt alle Aufrufe im Text durch den Ursprungstext. */
+/**
+ * Ersetzt alle Aufrufe im Text durch den Ursprungstext.
+ */
 export function unwrapAll(source: string): string {
   return source.replace(CALL, (_, text: string) => text)
 }
