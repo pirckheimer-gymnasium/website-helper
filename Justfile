@@ -12,3 +12,6 @@ update:
 
 upgrade:
     npm run update
+
+build:
+    npm run compile

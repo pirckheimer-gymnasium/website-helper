@@ -17,14 +17,14 @@
   "engines": {
     "vscode": "^1.80.0"
   },
-  "main": "./out/extension.js",
+  "main": "./dist/extension.js",
   "activationEvents": [
     "onStartupFinished"
   ],
   "scripts": {
     "compile": "tsc -p .",
     "watch": "tsc -p . --watch",
-    "test": "tsc -p . && node out/test.js",
+    "test": "tsc -p . && node dist/test.js",
     "vscode:prepublish": "npm run compile",
     "format": "oxfmt --write ./src",
     "publish": "vsce publish",
