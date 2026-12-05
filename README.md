@@ -29,6 +29,12 @@ Im Repository mit `just install-plugin` installieren. Das Target kompiliert die 
 
 Für die Entwicklung: `npm run watch` und F5 (Extension Development Host).
 
+## Veröffentlichung
+
+Nach `npm install` veröffentlicht `just publish` die in `package.json` angegebene Version im VS Code Marketplace. Vor einer erneuten Veröffentlichung muss die Version erhöht werden. `vsce` kompiliert die Erweiterung über `vscode:prepublish`.
+
+Die Veröffentlichung setzt Zugriff auf den angegebenen Publisher und eine funktionierende `vsce`-Authentifizierung voraus, etwa eine bestehende Anmeldung mit `vsce login` oder ein gültiges `VSCE_PAT`. Globale Azure-DevOps-PATs wurden am 1. Dezember 2026 eingestellt; Microsoft empfiehlt stattdessen [Trusted Publishing über GitHub Actions](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace), das dieses lokale Recipe nicht einrichtet.
+
 ## Aufbau und Test
 
 - `src/antisearch.ts`: Logik (ohne VS-Code-Abhängigkeit)
