@@ -1,13 +1,25 @@
 {
   "name": "pgn-website-helper",
   "displayName": "PGN Website Helper",
-  "description": "Hilfsfunktionen für die PGN-Website: Antisearch-Komponente einfügen und im Editor im Klartext anzeigen.",
+  "description": "Some helper commands to build the website of the Pirckheimer-Gymnasium.",
   "version": "0.1.0",
-  "publisher": "pgn",
+  "publisher": "JosefFriedrich",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pirckheimer-gymnasium/website-helper"
+  },
+  "bugs": {
+    "url": "https://github.com/pirckheimer-gymnasium/website-helper/issues",
+    "email": "josef@friedrich.rocks"
+  },
   "private": true,
-  "engines": { "vscode": "^1.80.0" },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
   "main": "./out/extension.js",
-  "activationEvents": ["onStartupFinished"],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "scripts": {
     "compile": "tsc -p .",
     "watch": "tsc -p . --watch",
@@ -23,21 +35,61 @@
   },
   "contributes": {
     "commands": [
-      { "command": "pgnWebsiteHelper.articleCreate", "title": "Artikel: Neuen Artikel erstellen", "category": "PGN" },
-      { "command": "pgnWebsiteHelper.antisearchWrap", "title": "Antisearch: Auswahl umgeben", "category": "PGN" },
-      { "command": "pgnWebsiteHelper.antisearchUnwrap", "title": "Antisearch: Markup entfernen", "category": "PGN" },
-      { "command": "pgnWebsiteHelper.antisearchToggleDisplay", "title": "Antisearch: Klartext-Anzeige umschalten", "category": "PGN" },
-      { "command": "pgnWebsiteHelper.pathUpdate", "title": "Front Matter: path aus Dateipfad setzen", "category": "PGN" },
-      { "command": "pgnWebsiteHelper.gallerySync", "title": "Galerie: Fotos aus Ordner übernehmen", "category": "PGN" },
-      { "command": "pgnWebsiteHelper.galleryDescription", "title": "Galerie: Beschreibung zum Foto hinzufügen", "category": "PGN" }
+      {
+        "command": "pgnWebsiteHelper.articleCreate",
+        "title": "Artikel: Neuen Artikel erstellen",
+        "category": "PGN"
+      },
+      {
+        "command": "pgnWebsiteHelper.antisearchWrap",
+        "title": "Antisearch: Auswahl umgeben",
+        "category": "PGN"
+      },
+      {
+        "command": "pgnWebsiteHelper.antisearchUnwrap",
+        "title": "Antisearch: Markup entfernen",
+        "category": "PGN"
+      },
+      {
+        "command": "pgnWebsiteHelper.antisearchToggleDisplay",
+        "title": "Antisearch: Klartext-Anzeige umschalten",
+        "category": "PGN"
+      },
+      {
+        "command": "pgnWebsiteHelper.pathUpdate",
+        "title": "Front Matter: path aus Dateipfad setzen",
+        "category": "PGN"
+      },
+      {
+        "command": "pgnWebsiteHelper.gallerySync",
+        "title": "Galerie: Fotos aus Ordner übernehmen",
+        "category": "PGN"
+      },
+      {
+        "command": "pgnWebsiteHelper.galleryDescription",
+        "title": "Galerie: Beschreibung zum Foto hinzufügen",
+        "category": "PGN"
+      }
     ],
     "keybindings": [
-      { "command": "pgnWebsiteHelper.antisearchWrap", "key": "ctrl+alt+a", "when": "editorTextFocus && editorHasSelection" }
+      {
+        "command": "pgnWebsiteHelper.antisearchWrap",
+        "key": "ctrl+alt+a",
+        "when": "editorTextFocus && editorHasSelection"
+      }
     ],
     "menus": {
       "editor/context": [
-        { "command": "pgnWebsiteHelper.antisearchWrap", "when": "editorHasSelection", "group": "1_modification" },
-        { "command": "pgnWebsiteHelper.antisearchUnwrap", "when": "editorTextFocus", "group": "1_modification" }
+        {
+          "command": "pgnWebsiteHelper.antisearchWrap",
+          "when": "editorHasSelection",
+          "group": "1_modification"
+        },
+        {
+          "command": "pgnWebsiteHelper.antisearchUnwrap",
+          "when": "editorTextFocus",
+          "group": "1_modification"
+        }
       ]
     },
     "configuration": {
@@ -50,8 +102,13 @@
         },
         "pgnWebsiteHelper.languages": {
           "type": "array",
-          "items": { "type": "string" },
-          "default": ["markdown", "html"],
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "markdown",
+            "html"
+          ],
           "description": "Sprachen, in denen die Klartext-Anzeige aktiv ist."
         }
       }
