@@ -1,0 +1,58 @@
+{
+  "name": "pgn-website-helper",
+  "displayName": "PGN Website Helper",
+  "description": "Hilfsfunktionen für die PGN-Website: Antisearch-Komponente einfügen und im Editor im Klartext anzeigen.",
+  "version": "0.1.0",
+  "publisher": "pgn",
+  "private": true,
+  "engines": { "vscode": "^1.80.0" },
+  "main": "./out/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -p . --watch",
+    "test": "tsc -p . && node out/test.js",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.80.0",
+    "typescript": "^7.0.2"
+  },
+  "contributes": {
+    "commands": [
+      { "command": "pgnWebsiteHelper.articleCreate", "title": "Artikel: Neuen Artikel erstellen", "category": "PGN" },
+      { "command": "pgnWebsiteHelper.antisearchWrap", "title": "Antisearch: Auswahl umgeben", "category": "PGN" },
+      { "command": "pgnWebsiteHelper.antisearchUnwrap", "title": "Antisearch: Markup entfernen", "category": "PGN" },
+      { "command": "pgnWebsiteHelper.antisearchToggleDisplay", "title": "Antisearch: Klartext-Anzeige umschalten", "category": "PGN" },
+      { "command": "pgnWebsiteHelper.pathUpdate", "title": "Front Matter: path aus Dateipfad setzen", "category": "PGN" },
+      { "command": "pgnWebsiteHelper.gallerySync", "title": "Galerie: Fotos aus Ordner übernehmen", "category": "PGN" },
+      { "command": "pgnWebsiteHelper.galleryDescription", "title": "Galerie: Beschreibung zum Foto hinzufügen", "category": "PGN" }
+    ],
+    "keybindings": [
+      { "command": "pgnWebsiteHelper.antisearchWrap", "key": "ctrl+alt+a", "when": "editorTextFocus && editorHasSelection" }
+    ],
+    "menus": {
+      "editor/context": [
+        { "command": "pgnWebsiteHelper.antisearchWrap", "when": "editorHasSelection", "group": "1_modification" },
+        { "command": "pgnWebsiteHelper.antisearchUnwrap", "when": "editorTextFocus", "group": "1_modification" }
+      ]
+    },
+    "configuration": {
+      "title": "PGN Website Helper",
+      "properties": {
+        "pgnWebsiteHelper.showPlainText": {
+          "type": "boolean",
+          "default": true,
+          "description": "Zeigt den Text der Antisearch-Aufrufe im Editor im Klartext an. Unter dem Cursor und in Auswahlen wird der Code sichtbar."
+        },
+        "pgnWebsiteHelper.languages": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["markdown", "html"],
+          "description": "Sprachen, in denen die Klartext-Anzeige aktiv ist."
+        }
+      }
+    }
+  }
+}
