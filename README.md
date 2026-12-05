@@ -1,3 +1,5 @@
+[![version](https://vsmarketplacebadges.dev/version-short/JosefFriedrich.pgn-website-helper.svg)](https://marketplace.visualstudio.com/items?itemName=JosefFriedrich.pgn-website-helper)
+
 # PGN Website Helper (VS Code)
 
 TypeScript-Erweiterung mit Hilfsfunktionen für die PGN-Website. Aktuell: Unterstützung für den Antisearch-Aufruf (`{{ <antisearch text="…" /> }}`), das Namen vor Suchmaschinen versteckt.
@@ -19,21 +21,35 @@ TypeScript-Erweiterung mit Hilfsfunktionen für die PGN-Website. Aktuell: Unters
 
   Die Beschreibung erscheint in der vergrößerten Fotoansicht unter dem Bild.
 
-- **Galerie: Beschreibung zum Foto hinzufügen**: umgibt den Dateinamen unter dem Cursor bzw. in der Auswahl (mit oder ohne Anführungszeichen) mit `{ filename = "…", description = "" }` und setzt den Cursor zwischen die Anführungszeichen von `description`.
+- **Galerie: Beschreibung zum Foto hinzufügen**: umgibt den Dateinamen
+  unter dem Cursor bzw. in der Auswahl (mit oder ohne Anführungszeichen)
+  mit `{ filename = "…", description = "" }` und setzt den Cursor
+  zwischen die Anführungszeichen von `description`.
 
 Die Klartext-Anzeige gilt in den Sprachen aus `pgnWebsiteHelper.languages` (Standard: Markdown, HTML), auch im Front Matter (`authors`, dort mit `\"` maskiert).
 
 ## Installation
 
-Im Repository mit `just install-plugin` installieren. Das Target kompiliert die Erweiterung, erstellt ein VSIX-Paket und installiert es im VS-Code-Profil `Zola`. Danach „Developer: Reload Window“ ausführen.
+Im Repository mit `just install-plugin` installieren. Das Target
+kompiliert die Erweiterung, erstellt ein VSIX-Paket und installiert es
+im VS-Code-Profil `Zola`. Danach „Developer: Reload Window“ ausführen.
 
 Für die Entwicklung: `npm run watch` und F5 (Extension Development Host).
 
 ## Veröffentlichung
 
-Nach `npm install` veröffentlicht `just publish` die in `package.json` angegebene Version im VS Code Marketplace. Vor einer erneuten Veröffentlichung muss die Version erhöht werden. `vsce` kompiliert die Erweiterung über `vscode:prepublish`.
+Nach `npm install` veröffentlicht `just publish` die in `package.json`
+angegebene Version im VS Code Marketplace. Vor einer erneuten
+Veröffentlichung muss die Version erhöht werden. `vsce` kompiliert die
+Erweiterung über `vscode:prepublish`.
 
-Die Veröffentlichung setzt Zugriff auf den angegebenen Publisher und eine funktionierende `vsce`-Authentifizierung voraus, etwa eine bestehende Anmeldung mit `vsce login` oder ein gültiges `VSCE_PAT`. Globale Azure-DevOps-PATs wurden am 1. Dezember 2026 eingestellt; Microsoft empfiehlt stattdessen [Trusted Publishing über GitHub Actions](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace), das dieses lokale Recipe nicht einrichtet.
+Die Veröffentlichung setzt Zugriff auf den angegebenen Publisher und
+eine funktionierende `vsce`-Authentifizierung voraus, etwa eine
+bestehende Anmeldung mit `vsce login` oder ein gültiges `VSCE_PAT`.
+Globale Azure-DevOps-PATs wurden am 1. Dezember 2026 eingestellt;
+Microsoft empfiehlt stattdessen [Trusted Publishing über GitHub
+Actions](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace),
+das dieses lokale Recipe nicht einrichtet.
 
 ## Aufbau und Test
 
