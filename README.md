@@ -43,3 +43,7 @@ Die Veröffentlichung setzt Zugriff auf den angegebenen Publisher und eine funkt
 - `src/gallery.ts`: Aktualisierung des Galerie-Eintrags in der Front Matter
 - `src/extension.ts`: Befehle und Editor-Dekorationen
 - `npm test`: kompiliert und prüft die Logik, auch gegen alle Aufrufe in `content/`
+
+## Lizenz
+
+GNU General Public License, Version 3. Siehe [LICENSE](LICENSE).

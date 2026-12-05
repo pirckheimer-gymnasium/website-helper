@@ -3,6 +3,7 @@
   "displayName": "PGN Website Helper",
   "description": "Some helper commands to build the website of the Pirckheimer-Gymnasium.",
   "version": "0.1.0",
+  "license": "GPL-3.0-only",
   "publisher": "JosefFriedrich",
   "repository": {
     "type": "git",
