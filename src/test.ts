@@ -339,7 +339,7 @@ async function testArticles(): Promise<void> {
 testArticles()
   .then(() => {
     console.log('ok (Artikelerstellung geprüft)')
-    walk(path.join(__dirname, '../../../content'))
+    walk(path.join(__dirname, '../../pgn-website/content'))
     console.log(`ok (${count} Aufrufe aus content geprüft)`)
   })
   .catch((error: unknown) => {
