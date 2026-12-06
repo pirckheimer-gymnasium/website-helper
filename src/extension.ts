@@ -17,6 +17,15 @@ function config(): vscode.WorkspaceConfiguration {
   return vscode.workspace.getConfiguration('pgnWebsiteHelper')
 }
 
+/**
+ * Refreshes the antisearch plain-text decoration for one editor.
+ *
+ * Calls are decorated only when plain-text display is enabled for the
+ * document's language. Any call intersecting a cursor or selection is left
+ * visible as source markup so it remains straightforward to edit.
+ *
+ * @param editor - Editor whose decorations should be recalculated.
+ */
 function refresh(editor: vscode.TextEditor): void {
   const languages = config().get<string[]>('languages', [])
   const enabled =
@@ -35,7 +44,7 @@ function refresh(editor: vscode.TextEditor): void {
       doc.positionAt(span.start),
       doc.positionAt(span.end)
     )
-    // Unter dem Cursor bzw. in einer Auswahl bleibt das Markup editierbar sichtbar.
+    // Keep source markup visible where the user is editing or selecting text.
     if (editor.selections.some((s) => s.intersection(range))) continue
     hide.push({
       range,
@@ -62,6 +71,15 @@ function refreshAll(): void {
   vscode.window.visibleTextEditors.forEach(refresh)
 }
 
+/**
+ * Registers the extension's commands, editor decorations, and event handlers.
+ *
+ * Command-specific failures are reported through VS Code's error messages;
+ * disposable registrations and decoration types are attached to the extension
+ * context for automatic cleanup.
+ *
+ * @param context - VS Code extension context for this activation.
+ */
 export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     hiddenType,
@@ -70,6 +88,8 @@ export function activate(context: vscode.ExtensionContext): void {
       'pgnWebsiteHelper.articleCreate',
       async () => {
         try {
+          // A workspace qualifies only if the expected article content folder
+          // exists; one missing folder should not prevent checking other roots.
           const folders = await Promise.all(
             (vscode.workspace.workspaceFolders ?? []).map(async (folder) => {
               try {
@@ -102,6 +122,7 @@ export function activate(context: vscode.ExtensionContext): void {
                 vscode.window.activeTextEditor.document.uri
               )
             : undefined
+          // Prefer the active editor's website when the workspace has several.
           const folder =
             candidates.find(
               (candidate) =>
@@ -125,6 +146,8 @@ export function activate(context: vscode.ExtensionContext): void {
                 )?.folder)
           if (!folder) return
           if (folder.uri.scheme !== 'file') {
+            // Article generation uses Node's filesystem APIs, so remote
+            // workspace schemes cannot be created through this safe path.
             throw new Error(
               'Artikel können nur in lokalen Workspace-Ordnern sicher erstellt werden.'
             )
@@ -189,6 +212,8 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand(
       'pgnWebsiteHelper.antisearchToggleDisplay',
       async () => {
+        // The toggle writes the global value; workspace-specific overrides
+        // still take precedence when the setting is read.
         await config().update(
           'showPlainText',
           !config().get<boolean>('showPlainText'),
@@ -337,7 +362,12 @@ export function activate(context: vscode.ExtensionContext): void {
       if (e.affectsConfiguration('pgnWebsiteHelper')) refreshAll()
     })
   )
+  // Rebuild decorations whenever the set of visible editors or their contents
+  // and selections change; configuration changes are handled above.
   refreshAll()
 }
 
+/**
+ * No explicit teardown is needed; activation disposables are context-owned.
+ */
 export function deactivate(): void {}

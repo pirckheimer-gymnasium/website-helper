@@ -2,66 +2,175 @@
 
 # PGN Website Helper (VS Code)
 
-TypeScript-Erweiterung mit Hilfsfunktionen für die PGN-Website. Aktuell: Unterstützung für den Antisearch-Aufruf (`{{ <antisearch text="…" /> }}`), das Namen vor Suchmaschinen versteckt.
+PGN Website Helper is a TypeScript-based Visual Studio Code extension with
+commands for maintaining the Pirckheimer-Gymnasium website, which is built with
+Zola. Its editing commands work with Markdown files and TOML front matter used
+by the website.
 
-- **Antisearch: Auswahl umgeben** (`Strg+Alt+A`, Kontextmenü): umgibt den markierten Text mit der Tera-Komponente: `{{ <antisearch text="…" /> }}`.
-- **Antisearch: Markup entfernen**: ersetzt die Aufrufe an der Auswahl bzw. unter dem Cursor durch den Ursprungstext.
-- **Klartext-Anzeige**: Aufrufe werden im Editor als Ursprungstext (gepunktet unterstrichen) angezeigt. Cursor oder Auswahl im Aufruf zeigen den Code zum Bearbeiten. Umschalten mit _Antisearch: Klartext-Anzeige umschalten_ oder `pgnWebsiteHelper.showPlainText`.
-- **Front Matter: path aus Dateipfad setzen**: setzt den TOML-Schlüssel `path` in der Front Matter einer `index.md` unter `content/artikel/` anhand ihres aktuellen Dateipfads (relativ ab `artikel`); ein fehlender Schlüssel wird ergänzt.
-- **Artikel: Neuen Artikel erstellen**: fragt den Titel ab und erstellt und öffnet eine `index.md` mit vorausgefüllter Front Matter unter `content/artikel/`. Der Ordnername besteht aus dem Berliner Datum und einem aus dem Titel abgeleiteten Slug; das Schuljahr beginnt am 1. September. Ein fehlender Schuljahrabschnitt wird angelegt, vorhandene Artikelordner werden nicht überschrieben. Bei mehreren Website-Workspaces wird der des aktiven Editors verwendet oder ein Workspace ausgewählt. Die sichere Erstellung unterstützt lokale Workspace-Ordner.
-- **Galerie: Fotos aus Ordner übernehmen**: listet die Bilddateien im Ordner der geöffneten Markdown-Datei im TOML-Schlüssel `gallery` unter `[extra]` auf. Ein vorhandener Eintrag wird ersetzt; Beschreibungen bestehender Galerieeinträge bleiben erhalten. Ein Foto ohne Beschreibung wird als Dateiname eingetragen, ein Foto mit Beschreibung als Objekt:
+## Features
 
-  ```toml
-  [extra]
-  gallery = [
-    "foto-ohne-beschreibung.jpg",
-    { filename = "foto-mit-beschreibung.jpg", description = "Beschreibung des Fotos" }
-  ]
-  ```
+### Antisearch markup
 
-  Die Beschreibung erscheint in der vergrößerten Fotoansicht unter dem Bild.
+The website's `antisearch` Tera component can hide selected text from search
+engines while still displaying it to readers.
 
-- **Galerie: Beschreibung zum Foto hinzufügen**: umgibt den Dateinamen
-  unter dem Cursor bzw. in der Auswahl (mit oder ohne Anführungszeichen)
-  mit `{ filename = "…", description = "" }` und setzt den Cursor
-  zwischen die Anführungszeichen von `description`.
+- **Wrap selection** (`PGN > Antisearch: Auswahl umgeben`, or
+  <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd>) wraps each non-empty selection in
+  `{{ <antisearch text="…" /> }}`.
+- **Remove markup** (`PGN > Antisearch: Markup entfernen`) replaces antisearch
+  calls intersecting the current selection or cursor with their original text.
+- **Plain-text display** hides the component markup in the editor and displays
+  its text with a dotted underline. Moving the cursor into a call or selecting
+  any part of it reveals the source markup for editing. Hovering over a
+  displayed call shows the text captured by the call.
+- **Toggle plain-text display** with
+  `pgnWebsiteHelper.showPlainText` or the command
+  `PGN > Antisearch: Klartext-Anzeige umschalten`.
 
-Die Klartext-Anzeige gilt in den Sprachen aus `pgnWebsiteHelper.languages` (Standard: Markdown, HTML), auch im Front Matter (`authors`, dort mit `\"` maskiert).
+The display decoration applies only to languages listed in
+`pgnWebsiteHelper.languages`. The default languages are Markdown and HTML.
+Antisearch calls in TOML front matter are supported, including escaped quotes
+in the `authors` value.
+
+### Create an article
+
+`PGN > Artikel: Neuen Artikel erstellen` prompts for a title and creates and
+opens an `index.md` below `content/artikel/`. In a multi-root workspace, the
+extension uses the active editor's website workspace when possible, otherwise
+it asks which website workspace to use. A candidate workspace must contain
+`content/artikel/`.
+
+The article folder is named with the current Berlin calendar date and a
+normalized title slug (for example, `2026-09-01_schulanfang`). German umlauts
+and accents are normalized and punctuation becomes hyphens. The school year
+changes on September 1 in the `Europe/Berlin` time zone. The generated article
+includes the website's TOML front matter, taxonomy and extra fields, and
+production and development URLs.
+
+If the school-year section's `_index.md` is missing, it is created. Existing
+article folders are never overwritten, and an existing section file is kept
+unchanged. Safe creation is limited to local workspace folders.
+
+### Update the front-matter path
+
+`PGN > Front Matter: path aus Dateipfad setzen` updates the top-level TOML
+`path` field in a Markdown `index.md` under `content/artikel/`. The value is
+the path below `artikel/`, excluding `index.md`; a missing `path` field is
+inserted before the first TOML table. The command preserves other front-matter
+sections and the document's line-ending style.
+
+### Synchronize the photo gallery
+
+`PGN > Galerie: Fotos aus Ordner übernehmen` reads image files in the same
+directory as the open Markdown document and replaces the `gallery` field in
+the TOML `[extra]` section. Supported extensions are AVIF, GIF, JPEG, JPG, PNG,
+and WebP, regardless of case. File names are sorted alphabetically.
+
+Non-empty descriptions in existing single-line gallery entries are retained
+for matching file names. Legacy captions from `[extra.gallery_captions]` are
+carried over when no description is already present in the gallery. Images
+without descriptions are stored as strings; images with descriptions are stored
+as objects:
+
+```toml
+[extra]
+gallery = [
+  "photo-without-description.jpg",
+  { filename = "photo-with-description.jpg", description = "Photo description" }
+]
+```
+
+The description is shown below the image in the enlarged photo view.
+
+### Add a photo description
+
+`PGN > Galerie: Beschreibung zum Foto hinzufügen` converts the file name at
+the cursor or in a single-line selection into a gallery object. It accepts a
+quoted or unquoted file name, escapes the file name as a TOML string, and
+places the cursor inside the empty `description` value. A file name that
+already has a description is not converted again.
+
+## Settings
+
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `pgnWebsiteHelper.showPlainText` | `boolean` | `true` | Show antisearch calls as plain text in supported editor languages. The source markup is revealed when the cursor or a selection overlaps a call. |
+| `pgnWebsiteHelper.languages` | `string[]` | `["markdown", "html"]` | VS Code language IDs in which the plain-text decoration is enabled. |
+
+The toggle command writes the plain-text display setting to the global VS Code
+user configuration. Any workspace-specific setting continues to take
+precedence.
 
 ## Installation
 
-Im Repository mit `just install-plugin` installieren. Das Target
-kompiliert die Erweiterung, erstellt ein VSIX-Paket und installiert es
-im VS-Code-Profil `Zola`. Danach „Developer: Reload Window“ ausführen.
+Install **PGN Website Helper** from the
+[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=JosefFriedrich.pgn-website-helper).
 
-Für die Entwicklung: `npm run watch` und F5 (Extension Development Host).
+To build and install a local VSIX package from this repository:
 
-## Veröffentlichung
+```sh
+npm install
+npx vsce package
+```
 
-Nach `npm install` veröffentlicht `just publish` die in `package.json`
-angegebene Version im VS Code Marketplace. Vor einer erneuten
-Veröffentlichung muss die Version erhöht werden. `vsce` kompiliert die
-Erweiterung über `vscode:prepublish`.
+The package command creates a versioned `.vsix` file. Install it from VS Code
+with **Extensions: Install from VSIX...**, or use the `code
+--install-extension <package>.vsix` command if the VS Code command-line
+launcher is available.
 
-Die Veröffentlichung setzt Zugriff auf den angegebenen Publisher und
-eine funktionierende `vsce`-Authentifizierung voraus, etwa eine
-bestehende Anmeldung mit `vsce login` oder ein gültiges `VSCE_PAT`.
-Globale Azure-DevOps-PATs wurden am 1. Dezember 2026 eingestellt;
-Microsoft empfiehlt stattdessen [Trusted Publishing über GitHub
-Actions](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace),
-das dieses lokale Recipe nicht einrichtet.
+## Development
 
-## Aufbau und Test
+Open this repository in VS Code, install dependencies, and start the TypeScript
+watch task:
 
-- `src/antisearch.ts`: Logik (ohne VS-Code-Abhängigkeit)
-- `src/article.ts`: Erstellung neuer Artikel und Schuljahrabschnitte
-- `src/frontmatter.ts`: Bearbeitung von TOML-Front-Matter-Schlüsseln
-- `src/gallery.ts`: Aktualisierung des Galerie-Eintrags in der Front Matter
-- `src/toml-front-matter.ts`: gemeinsame Erkennung und Aufteilung der TOML-Front-Matter
-- `src/extension.ts`: Befehle und Editor-Dekorationen
-- `npm test`: kompiliert und führt die Vitest-Tests aus, auch gegen alle Aufrufe
-  in `content/`; die Tests liegen neben den jeweiligen TypeScript-Modulen
+```sh
+npm install
+npm run watch
+```
 
-## Lizenz
+Press <kbd>F5</kbd> to launch an Extension Development Host with the extension
+loaded. The compiled extension entry point is `dist/extension.js`; generated
+files in `dist/` should not be edited directly.
 
-GNU General Public License, Version 3. Siehe [LICENSE](LICENSE).
+## Tests and build
+
+```sh
+npm run compile
+npm test
+```
+
+`npm test` compiles the extension and runs the Vitest suites. The
+antisearch-content test also checks Markdown files in the sibling website
+repository at `../pgn-website/content`, so that repository must be present for
+the full test suite.
+
+The source is organized by feature:
+
+- `src/extension.ts` registers commands, configuration, editor decorations,
+  and VS Code event listeners.
+- `src/antisearch.ts` recognizes, wraps, and unwraps antisearch component
+  calls without depending on the VS Code API.
+- `src/article.ts` creates article content and school-year sections.
+- `src/frontmatter.ts` reads and updates top-level TOML front-matter strings.
+- `src/gallery.ts` synchronizes gallery entries and creates description edits.
+- `src/toml-front-matter.ts` parses the TOML front-matter boundaries shared by
+  the editing helpers.
+- Feature tests live alongside the corresponding modules as
+  `src/<module>.test.ts`.
+
+## Publishing
+
+After installing dependencies, `npm run publish` invokes `vsce publish` for the
+version in `package.json`. Increase the extension version before publishing a
+new release. The `vscode:prepublish` hook compiles the extension.
+
+Publishing requires access to the configured publisher and a working `vsce`
+authentication method, such as an existing `vsce login` session or a valid
+`VSCE_PAT`. Global Azure DevOps PATs were retired on December 1, 2026.
+Microsoft recommends
+[Trusted Publishing with GitHub Actions](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace);
+this repository's local publishing command does not configure that workflow.
+
+## License
+
+GNU General Public License, version 3. See [LICENSE](LICENSE).
