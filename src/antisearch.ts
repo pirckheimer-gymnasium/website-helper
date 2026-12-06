@@ -1,5 +1,5 @@
 // Aufruf der Tera-Komponente; im Front Matter sind die Anführungszeichen mit \ maskiert.
-const CALL = /\{\{\s*<antisearch\s+text=\\?"(.*?)\\?"\s*\/>\s*\}\}/g
+const CALL = /\{\{\s*<antisearch\s+text=\\?"(.*?)\\?"\s*\/>\s*\}\}/gs
 
 export interface SpanMatch {
   start: number

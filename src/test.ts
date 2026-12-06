@@ -29,6 +29,12 @@ assert.strictEqual(
   unwrapAll('authors = "{{ <antisearch text=\\"A B\\" /> }}"'),
   'authors = "A B"'
 )
+const multilineCall = '{{ <antisearch\ntext="Frau\nBesmens" /> }}'
+assert.deepStrictEqual(
+  findSpans(multilineCall).map((s) => s.text),
+  ['Frau\nBesmens']
+)
+assert.strictEqual(unwrapAll(multilineCall), 'Frau\nBesmens')
 
 const gallerySource = `+++
 title = "Test"
