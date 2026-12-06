@@ -1,7 +1,8 @@
+import { spawnSync } from 'child_process'
 import * as fs from 'fs/promises'
 import * as os from 'os'
 import * as path from 'path'
-import { spawnSync } from 'child_process'
+
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const cli = path.resolve('dist', 'cli.js')

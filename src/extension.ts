@@ -1,4 +1,5 @@
 import * as vscode from 'vscode'
+
 import { findSpans, wrap } from './antisearch'
 import { articleSlug, createArticle } from './article'
 import { getArticlePath, getTopLevelTomlStringEdit } from './frontmatter'

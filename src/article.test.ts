@@ -1,7 +1,9 @@
 import * as fs from 'fs/promises'
 import * as os from 'os'
 import * as path from 'path'
+
 import { describe, expect, it } from 'vitest'
+
 import { articleDetails, articleSlug, createArticle } from './article'
 
 describe('articleSlug', () => {
