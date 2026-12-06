@@ -17,7 +17,7 @@ build:
     npm run compile
 
 test:
-  npm run test
+    npm run test
 
 link-cli: build
-  npm link
+    npm link
