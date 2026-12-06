@@ -15,15 +15,17 @@ Only modify that repository when the user explicitly asks for it.
 - `src/antisearch.ts`, `src/article.ts`, `src/frontmatter.ts`, and
   `src/gallery.ts` contain feature logic. Keep logic that does not need the VS
   Code API in these modules.
-- `src/test.ts` tests feature logic and checks antisearch markup in the website
-  repository's `content/` directory.
+- `src/<module>.test.ts` contains Vitest tests for its adjacent feature module;
+  the antisearch suite also checks markup in the website repository's
+  `content/` directory.
 - `package.json` defines extension commands, settings, and development scripts;
   `tsconfig.json` enables strict TypeScript checking.
 
 ## Development and validation
 
-- `npm test` compiles the extension and runs its tests. The content check expects
-  the website repository at the sibling path `/data/school/repos/pgn-website`.
+- `npm test` compiles the extension and runs the Vitest suites. The content
+  check expects the website repository at the sibling path
+  `/data/school/repos/pgn-website`.
 - `npm run compile` compiles TypeScript.
 - `npm run format` formats files under `src/`.
 - For interactive extension development, run `npm run watch` and launch the
@@ -38,7 +40,7 @@ external side effects; do not run them unless requested.
 - Keep changes focused and follow the existing TypeScript style and strict types.
 - When changing extension behavior, keep command registrations and contributed
   commands/settings in `package.json` consistent.
-- Add or update focused tests in `src/test.ts` for behavior changes, and preserve
-  existing behavior outside the requested scope.
+- Add or update focused Vitest tests beside the TypeScript module under test,
+  grouping related cases with `describe` and using `expect`.
 - Surface failures using the existing VS Code error-message pattern; avoid
   swallowing errors or returning success-shaped fallbacks.

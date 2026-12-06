@@ -40,7 +40,7 @@ function frontMatterLines(match: RegExpExecArray): {
     0,
     match[0].length - content.length - closing.length
   )
-  const lineEnding = content.includes('\r\n') ? '\r\n' : '\n'
+  const lineEnding = match[0].includes('\r\n') ? '\r\n' : '\n'
   return {
     content,
     closing,

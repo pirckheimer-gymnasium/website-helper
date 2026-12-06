@@ -79,7 +79,7 @@ export function getGalleryFrontMatterEdit(
     0,
     match[0].length - content.length - closing.length
   )
-  const lineEnding = content.includes('\r\n') ? '\r\n' : '\n'
+  const lineEnding = match[0].includes('\r\n') ? '\r\n' : '\n'
   const lines = content.split(/\r?\n/)
   const extraIndex = lines.findIndex((line) => line.trim() === '[extra]')
   const entry = galleryLine(fileNames, existingDescriptions(source))

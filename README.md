@@ -58,7 +58,8 @@ das dieses lokale Recipe nicht einrichtet.
 - `src/frontmatter.ts`: Bearbeitung von TOML-Front-Matter-Schlüsseln
 - `src/gallery.ts`: Aktualisierung des Galerie-Eintrags in der Front Matter
 - `src/extension.ts`: Befehle und Editor-Dekorationen
-- `npm test`: kompiliert und prüft die Logik, auch gegen alle Aufrufe in `content/`
+- `npm test`: kompiliert und führt die Vitest-Tests aus, auch gegen alle Aufrufe
+  in `content/`; die Tests liegen neben den jeweiligen TypeScript-Modulen
 
 ## Lizenz
 
