@@ -45,7 +45,9 @@ normalized title slug (for example, `2026-09-01_schulanfang`). German umlauts
 and accents are normalized and punctuation becomes hyphens. The school year
 changes on September 1 in the `Europe/Berlin` time zone. The generated article
 includes the website's TOML front matter, taxonomy and extra fields, and
-production and development URLs.
+production and development URLs. Its front matter is serialized with
+`@decimalturn/toml-patch`, including a TOML offset date-time for the
+Berlin-local publication date.
 
 If the school-year section's `_index.md` is missing, it is created. Existing
 article folders are never overwritten, and an existing section file is kept

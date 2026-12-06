@@ -35,6 +35,7 @@
     "upgrade": "ncu -u"
   },
   "dependencies": {
+    "@decimalturn/toml-patch": "^3.3.5",
     "commander": "^12.1.0"
   },
   "devDependencies": {

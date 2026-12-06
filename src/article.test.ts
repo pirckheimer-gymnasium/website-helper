@@ -2,6 +2,7 @@ import * as fs from 'fs/promises'
 import * as os from 'os'
 import * as path from 'path'
 
+import * as TOML from '@decimalturn/toml-patch'
 import { describe, expect, it } from 'vitest'
 
 import { articleDetails, articleSlug, createArticle } from './article'
@@ -20,6 +21,29 @@ describe('articleSlug', () => {
 })
 
 describe('articleDetails', () => {
+  it('serializes article front matter as TOML with an offset date-time', () => {
+    const details = articleDetails(
+      'Neuer Artikel',
+      new Date('2026-08-31T21:59:59Z')
+    )
+    const closingDelimiter = details.content.indexOf('\n+++\n', 4)
+    const frontMatter = TOML.parse(details.content.slice(4, closingDelimiter))
+
+    expect(frontMatter).toMatchObject({
+      title: 'Neuer Artikel',
+      path: `artikel/${details.year}/${details.directory}`,
+      template: 'article.html',
+      taxonomies: { rubrik: [] },
+      extra: {
+        production_url: `https://pirckheimer-gymnasium.de/artikel/${details.year}/${details.directory}`,
+        dev_url: `http://127.0.0.1:1111/artikel/${details.year}/${details.directory}`,
+        authors: ''
+      }
+    })
+    expect(frontMatter.date).toBeInstanceOf(TOML.OffsetDateTime)
+    expect(frontMatter.date.toISOString()).toBe('2026-08-31T23:59:59+02:00')
+  })
+
   it('escapes the title and formats Berlin summer dates and school years', () => {
     const summer = articleDetails(
       '  Titel "mit" \\ Zeichen  ',

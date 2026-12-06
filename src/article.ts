@@ -1,6 +1,8 @@
 import * as fs from 'fs/promises'
 import * as path from 'path'
 
+import { OffsetDateTime, stringify } from '@decimalturn/toml-patch'
+
 const productionBase = 'https://pirckheimer-gymnasium.de'
 const developmentBase = 'http://127.0.0.1:1111'
 
@@ -93,22 +95,26 @@ export function articleDetails(
   const directory = `${date}_${slug}`
   const articlePath = `artikel/${year}/${directory}`
   const sectionPath = `artikel/${year}`
+  const articleFrontMatter = stringify(
+    {
+      title,
+      date: new OffsetDateTime(timestamp),
+      path: articlePath,
+      template: 'article.html',
+      taxonomies: { rubrik: [] },
+      extra: {
+        production_url: `${productionBase}/${articlePath}`,
+        dev_url: `${developmentBase}/${articlePath}`,
+        authors: ''
+      }
+    },
+    { trailingNewline: 0 }
+  )
   return {
     year,
     directory,
     content: `+++
-title = ${JSON.stringify(title)}
-date = ${timestamp}
-path = "${articlePath}"
-template = "article.html"
-
-[taxonomies]
-rubrik = []
-
-[extra]
-production_url = "${productionBase}/${articlePath}"
-dev_url = "${developmentBase}/${articlePath}"
-authors = ""
+${articleFrontMatter}
 +++
 
 `,
