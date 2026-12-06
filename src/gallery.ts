@@ -1,8 +1,6 @@
-export interface FrontMatterEdit {
-  start: number
-  end: number
-  text: string
-}
+import { parseTomlFrontMatter, type FrontMatterEdit } from './toml-front-matter'
+
+export type { FrontMatterEdit } from './toml-front-matter'
 
 const IMAGE_EXTENSION = /\.(?:avif|gif|jpe?g|png|webp)$/i
 
@@ -65,22 +63,8 @@ export function getGalleryFrontMatterEdit(
   source: string,
   fileNames: string[]
 ): FrontMatterEdit {
-  const match =
-    /^(?:\uFEFF?\+\+\+[ \t]*\r?\n)([\s\S]*?)(\r?\n\+\+\+[ \t]*(?:\r?\n|$))/.exec(
-      source
-    )
-  if (!match) {
-    throw new Error('Keine TOML-Front-Matter mit +++ gefunden.')
-  }
-
-  const content = match[1]
-  const closing = match[2]
-  const opening = match[0].slice(
-    0,
-    match[0].length - content.length - closing.length
-  )
-  const lineEnding = match[0].includes('\r\n') ? '\r\n' : '\n'
-  const lines = content.split(/\r?\n/)
+  const { matchEnd, closing, opening, lineEnding, lines } =
+    parseTomlFrontMatter(source)
   const extraIndex = lines.findIndex((line) => line.trim() === '[extra]')
   const entry = galleryLine(fileNames, existingDescriptions(source))
 
@@ -118,7 +102,7 @@ export function getGalleryFrontMatterEdit(
 
   return {
     start: 0,
-    end: match[0].length,
+    end: matchEnd,
     text: opening + lines.join(lineEnding) + closing
   }
 }

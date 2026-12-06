@@ -1,8 +1,6 @@
-export interface FrontMatterEdit {
-  start: number
-  end: number
-  text: string
-}
+import { parseTomlFrontMatter, type FrontMatterEdit } from './toml-front-matter'
+
+export type { FrontMatterEdit } from './toml-front-matter'
 
 export function getArticlePath(workspaceRelativeFilePath: string): string {
   const segments = workspaceRelativeFilePath.replace(/\\/g, '/').split('/')
@@ -16,40 +14,6 @@ export function getArticlePath(workspaceRelativeFilePath: string): string {
   return segments.slice(contentIndex + 1, -1).join('/')
 }
 
-function findTomlFrontMatter(source: string): RegExpExecArray {
-  const match =
-    /^(?:\uFEFF?\+\+\+[ \t]*\r?\n)([\s\S]*?)(\r?\n\+\+\+[ \t]*(?:\r?\n|$))/.exec(
-      source
-    )
-  if (!match) {
-    throw new Error('Keine TOML-Front-Matter mit +++ gefunden.')
-  }
-  return match
-}
-
-function frontMatterLines(match: RegExpExecArray): {
-  content: string
-  closing: string
-  opening: string
-  lineEnding: string
-  lines: string[]
-} {
-  const content = match[1]
-  const closing = match[2]
-  const opening = match[0].slice(
-    0,
-    match[0].length - content.length - closing.length
-  )
-  const lineEnding = match[0].includes('\r\n') ? '\r\n' : '\n'
-  return {
-    content,
-    closing,
-    opening,
-    lineEnding,
-    lines: content.split(/\r?\n/)
-  }
-}
-
 function topLevelEnd(lines: string[]): number {
   const sectionIndex = lines.findIndex((line) =>
     /^\s*\[+[^\]]+\]+\s*$/.test(line)
@@ -61,8 +25,7 @@ export function getTopLevelTomlString(
   source: string,
   key: string
 ): string | undefined {
-  const match = findTomlFrontMatter(source)
-  const { lines } = frontMatterLines(match)
+  const { lines } = parseTomlFrontMatter(source)
   const keyPattern = new RegExp(
     `^\\s*${key}\\s*=\\s*("(?:\\\\.|[^"\\\\])*")\\s*(?:#.*)?$`
   )
@@ -82,8 +45,8 @@ export function getTopLevelTomlStringEdit(
   key: string,
   value: string
 ): FrontMatterEdit {
-  const match = findTomlFrontMatter(source)
-  const { closing, opening, lineEnding, lines } = frontMatterLines(match)
+  const { matchEnd, closing, opening, lineEnding, lines } =
+    parseTomlFrontMatter(source)
   const end = topLevelEnd(lines)
   const keyPattern = new RegExp(`^(\\s*)${key}\\s*=.*$`)
   const existingIndex = lines
@@ -106,7 +69,7 @@ export function getTopLevelTomlStringEdit(
 
   return {
     start: 0,
-    end: match[0].length,
+    end: matchEnd,
     text: opening + lines.join(lineEnding) + closing
   }
 }
