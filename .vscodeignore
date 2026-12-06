@@ -1,6 +1,7 @@
 src/**
 node_modules/**
 dist/test.*
+dist/cli*
 dist/**/*.map
 tsconfig.json
 package-lock.json

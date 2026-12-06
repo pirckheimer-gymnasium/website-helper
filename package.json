@@ -18,6 +18,9 @@
     "vscode": "^1.80.0"
   },
   "main": "./dist/extension.js",
+  "bin": {
+    "pgn-website-helper": "./dist/cli.js"
+  },
   "activationEvents": [
     "onStartupFinished"
   ],
@@ -30,6 +33,9 @@
     "publish": "vsce publish",
     "update": "ncu",
     "upgrade": "ncu -u"
+  },
+  "dependencies": {
+    "commander": "^12.1.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

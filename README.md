@@ -51,6 +51,18 @@ If the school-year section's `_index.md` is missing, it is created. Existing
 article folders are never overwritten, and an existing section file is kept
 unchanged. Safe creation is limited to local workspace folders.
 
+The same feature is available on the command line:
+
+```sh
+pgn-website-helper article create "Neuer Artikel"
+pgn-website-helper article create "Neuer Artikel" --website /path/to/website
+```
+
+By default, the current directory must be the website root. `--website`
+selects a different root; in either case, `content/artikel/` must already
+exist. The command prints the created file's absolute path and does not open an
+editor. Errors are printed to standard error with a nonzero exit status.
+
 ### Update the front-matter path
 
 `PGN > Front Matter: path aus Dateipfad setzen` updates the top-level TOML
@@ -118,6 +130,16 @@ with **Extensions: Install from VSIX...**, or use the `code
 --install-extension <package>.vsix` command if the VS Code command-line
 launcher is available.
 
+To make the CLI available locally, install the dependencies, compile, and link
+the package (Node.js 22 or newer is required for the development dependencies;
+the compiled CLI requires Node.js 18 or newer):
+
+```sh
+npm install
+npm run compile
+npm link
+```
+
 ## Development
 
 Open this repository in VS Code, install dependencies, and start the TypeScript
@@ -151,6 +173,7 @@ The source is organized by feature:
 - `src/antisearch.ts` recognizes, wraps, and unwraps antisearch component
   calls without depending on the VS Code API.
 - `src/article.ts` creates article content and school-year sections.
+- `src/cli.ts` provides the standalone article creation command.
 - `src/frontmatter.ts` reads and updates top-level TOML front-matter strings.
 - `src/gallery.ts` synchronizes gallery entries and creates description edits.
 - `src/toml-front-matter.ts` parses the TOML front-matter boundaries shared by
