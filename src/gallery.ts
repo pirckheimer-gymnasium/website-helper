@@ -1,3 +1,5 @@
+import { parse, patch } from '@decimalturn/toml-patch'
+
 import { parseTomlFrontMatter, type FrontMatterEdit } from './toml-front-matter'
 
 export type { FrontMatterEdit } from './toml-front-matter'
@@ -14,60 +16,44 @@ export function isGalleryImage(fileName: string): boolean {
   return IMAGE_EXTENSION.test(fileName)
 }
 
-function readTomlString(value: string): string {
-  return JSON.parse(value) as string
+function isTomlTable(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
-function existingDescriptions(source: string): Map<string, string> {
+function existingDescriptions(
+  extra: Record<string, unknown>
+): Map<string, string> {
   const descriptions = new Map<string, string>()
-  const gallery = /^\s*gallery\s*=\s*\[([^\r\n]*)\]/m.exec(source)?.[1] ?? ''
-  const entryPattern =
-    /\{\s*filename\s*=\s*("(?:\\.|[^"\\])*")\s*,\s*description\s*=\s*("(?:\\.|[^"\\])*")\s*\}/g
-  for (const match of gallery.matchAll(entryPattern)) {
-    descriptions.set(readTomlString(match[1]), readTomlString(match[2]))
+  const legacyCaptions = extra.gallery_captions
+  if (isTomlTable(legacyCaptions)) {
+    for (const [filename, description] of Object.entries(legacyCaptions)) {
+      if (typeof description === 'string')
+        descriptions.set(filename, description)
+    }
   }
 
-  // Carry captions forward from the legacy table, but never override a
-  // description already attached to an entry in `gallery`.
-  const lines = source.split(/\r?\n/)
-  const legacyIndex = lines.findIndex(
-    (line) => line.trim() === '[extra.gallery_captions]'
-  )
-  let legacyCaptions = ''
-  if (legacyIndex !== -1) {
-    let sectionEnd = legacyIndex + 1
-    while (
-      sectionEnd < lines.length &&
-      !/^\s*\[[^\]]+\]\s*$/.test(lines[sectionEnd])
-    )
-      sectionEnd++
-    legacyCaptions = lines.slice(legacyIndex + 1, sectionEnd).join('\n')
-  }
-  const captionPattern =
-    /^\s*("(?:\\.|[^"\\])*")\s*=\s*("(?:\\.|[^"\\])*")\s*$/gm
-  for (const match of legacyCaptions.matchAll(captionPattern)) {
-    const filename = readTomlString(match[1])
-    if (!descriptions.has(filename))
-      descriptions.set(filename, readTomlString(match[2]))
+  const gallery = extra.gallery
+  if (Array.isArray(gallery)) {
+    for (const entry of gallery) {
+      if (!isTomlTable(entry)) continue
+      const { filename, description } = entry
+      if (typeof filename === 'string' && typeof description === 'string') {
+        descriptions.set(filename, description)
+      }
+    }
   }
   return descriptions
 }
 
-/**
- * Formats sorted file names as gallery strings or described gallery objects.
- */
-function galleryLine(
+function galleryValues(
   fileNames: string[],
   descriptions: Map<string, string>
-): string {
+): (string | { filename: string; description: string })[] {
   const images = [...fileNames].sort((a, b) => a.localeCompare(b))
-  const entries = images.map((name) => {
+  return images.map((name) => {
     const description = descriptions.get(name)
-    return description
-      ? `{ filename = ${JSON.stringify(name)}, description = ${JSON.stringify(description)} }`
-      : JSON.stringify(name)
+    return description ? { filename: name, description } : name
   })
-  return `gallery = [${entries.join(', ')}]`
 }
 
 /**
@@ -82,54 +68,27 @@ function galleryLine(
  *
  * @returns An edit spanning the complete front matter.
  *
- * @throws If the document has no recognized TOML front matter.
+ * @throws If the document has no recognized TOML front matter or its TOML is
+ *   malformed.
  */
 export function getGalleryFrontMatterEdit(
   source: string,
   fileNames: string[]
 ): FrontMatterEdit {
-  const { matchEnd, closing, opening, lineEnding, lines } =
+  const { matchEnd, closing, content, lineEnding, opening, values } =
     parseTomlFrontMatter(source)
-  const extraIndex = lines.findIndex((line) => line.trim() === '[extra]')
-  // Read descriptions before replacing the gallery so they survive a sync.
-  const entry = galleryLine(fileNames, existingDescriptions(source))
-
-  if (extraIndex === -1) {
-    lines.push('', '[extra]', entry)
-  } else {
-    let sectionEnd = lines.length
-    for (let i = extraIndex + 1; i < lines.length; i++) {
-      if (/^\s*\[[^\]]+\]\s*$/.test(lines[i])) {
-        sectionEnd = i
-        break
-      }
-    }
-
-    const galleryIndex = lines
-      .slice(extraIndex + 1, sectionEnd)
-      .findIndex((line) => /^\s*gallery\s*=/.test(line))
-    if (galleryIndex !== -1) {
-      const index = extraIndex + 1 + galleryIndex
-      lines[index] = lines[index].replace(
-        /^(\s*)gallery\s*=.*$/,
-        (_, indentation: string) => indentation + entry
-      )
-    } else {
-      let insertionIndex = sectionEnd
-      while (
-        insertionIndex > extraIndex + 1 &&
-        lines[insertionIndex - 1].trim() === ''
-      ) {
-        insertionIndex--
-      }
-      lines.splice(insertionIndex, 0, entry)
-    }
-  }
+  const extra = isTomlTable(values.extra) ? values.extra : {}
+  const gallery = galleryValues(fileNames, existingDescriptions(extra))
+  const updated = patch(
+    content,
+    { ...values, extra: { ...extra, gallery } },
+    { bracketSpacing: true, newLine: lineEnding }
+  )
 
   return {
     start: 0,
     end: matchEnd,
-    text: opening + lines.join(lineEnding) + closing
+    text: opening + updated + closing
   }
 }
 
@@ -202,7 +161,7 @@ export function getGalleryDescriptionEdit(
     const offset = line.slice(start, end).indexOf(selected)
     from = start + offset
     to = from + selected.length
-    literal = JSON.stringify(selected)
+    literal = selected
   }
 
   // A filename immediately following `filename =` already belongs to an
@@ -211,6 +170,36 @@ export function getGalleryDescriptionEdit(
     throw new Error('Der Dateiname hat bereits eine Beschreibung.')
   }
 
-  const text = `{ filename = ${literal}, description = "" }`
-  return { start: from, end: to, text, cursor: text.length - 3 }
+  const filename =
+    literal.startsWith('"') && literal.endsWith('"')
+      ? readTomlString(literal)
+      : literal
+  const toml = patch(
+    'gallery = { filename = "", description = "" }',
+    { gallery: { filename, description: '' } },
+    { bracketSpacing: true }
+  )
+  const equalsIndex = toml.indexOf('=')
+  if (equalsIndex === -1) {
+    throw new Error(
+      'Die TOML-Galeriebeschreibung konnte nicht serialisiert werden.'
+    )
+  }
+  const text = toml.slice(equalsIndex + 1).trim()
+  const descriptionIndex = text.indexOf('description = ""')
+  if (descriptionIndex === -1) {
+    throw new Error(
+      'Die TOML-Galeriebeschreibung konnte nicht serialisiert werden.'
+    )
+  }
+  const cursor = descriptionIndex + 'description = "'.length
+  return { start: from, end: to, text, cursor }
+}
+
+function readTomlString(value: string): string {
+  const parsed: unknown = parse(`value = ${value}`).value
+  if (typeof parsed !== 'string') {
+    throw new Error('Der Dateiname ist kein gültiger TOML-String.')
+  }
+  return parsed
 }

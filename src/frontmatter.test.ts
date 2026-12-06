@@ -45,6 +45,10 @@ Text`
       undefined
     )
   })
+
+  it('rejects malformed TOML front matter', () => {
+    expect(() => getTopLevelTomlString('+++\npath = [\n+++', 'path')).toThrow()
+  })
 })
 
 describe('getTopLevelTomlStringEdit', () => {

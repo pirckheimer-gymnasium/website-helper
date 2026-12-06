@@ -83,7 +83,7 @@ Text`
     const source = '+++\ntitle = "Test"\n+++\n'
     const edit = getGalleryFrontMatterEdit(source, ['foto.jpg'])
 
-    expect(edit.text).toContain('[extra]\ngallery = ["foto.jpg"]')
+    expect(edit.text).toContain('[extra]\ngallery = [ "foto.jpg" ]')
   })
 
   it('preserves CRLF line endings in single-line front matter', () => {
@@ -91,8 +91,31 @@ Text`
     const edit = getGalleryFrontMatterEdit(source, ['foto.jpg'])
 
     expect(edit.text).toBe(
-      '+++\r\ntitle = "Test"\r\n\r\n[extra]\r\ngallery = ["foto.jpg"]\r\n+++\r\n'
+      '+++\r\ntitle = "Test"\r\n\r\n[extra]\r\ngallery = [ "foto.jpg" ]\r\n+++\r\n'
     )
+  })
+
+  it('preserves comments and unrelated TOML values', () => {
+    const source = `+++
+title = "Test" # Keep this comment.
+
+[extra]
+# Keep this section comment.
+authors = "A B"
+gallery = ["alt.jpg"]
+featured = true
+
+[taxonomies]
+rubrik = ["Test"]
++++
+Text`
+    const edit = getGalleryFrontMatterEdit(source, ['foto.jpg'])
+
+    expect(edit.text).toContain('title = "Test" # Keep this comment.')
+    expect(edit.text).toContain('# Keep this section comment.')
+    expect(edit.text).toContain('authors = "A B"')
+    expect(edit.text).toContain('featured = true')
+    expect(edit.text).toContain('rubrik = ["Test"]')
   })
 
   it('preserves existing descriptions and carries over legacy captions', () => {
@@ -132,6 +155,12 @@ gallery = ["foto.jpg"]
     expect(() => getGalleryFrontMatterEdit('No Front Matter', [])).toThrow(
       /Keine TOML-Front-Matter/
     )
+  })
+
+  it('rejects malformed TOML front matter', () => {
+    expect(() =>
+      getGalleryFrontMatterEdit('+++\ngallery = [\n+++', [])
+    ).toThrow()
   })
 })
 

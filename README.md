@@ -49,6 +49,11 @@ production and development URLs. Its front matter is serialized with
 `@decimalturn/toml-patch`, including a TOML offset date-time for the
 Berlin-local publication date.
 
+All TOML front-matter values are parsed, patched, or serialized with
+`@decimalturn/toml-patch`. The extension retains Markdown's `+++` delimiters
+and uses the library to preserve TOML comments, formatting, and unrelated
+metadata when updating fields.
+
 If the school-year section's `_index.md` is missing, it is created. Existing
 article folders are never overwritten, and an existing section file is kept
 unchanged. Safe creation is limited to local workspace folders.
@@ -80,11 +85,11 @@ directory as the open Markdown document and replaces the `gallery` field in
 the TOML `[extra]` section. Supported extensions are AVIF, GIF, JPEG, JPG, PNG,
 and WebP, regardless of case. File names are sorted alphabetically.
 
-Non-empty descriptions in existing single-line gallery entries are retained
-for matching file names. Legacy captions from `[extra.gallery_captions]` are
-carried over when no description is already present in the gallery. Images
-without descriptions are stored as strings; images with descriptions are stored
-as objects:
+Non-empty descriptions in existing gallery entries are retained for matching
+file names. Legacy captions from `[extra.gallery_captions]` are carried over
+when no description is already present in the gallery. Images without
+descriptions are stored as strings; images with descriptions are stored as
+objects:
 
 ```toml
 [extra]
@@ -178,8 +183,8 @@ The source is organized by feature:
 - `src/cli.ts` provides the standalone article creation command.
 - `src/frontmatter.ts` reads and updates top-level TOML front-matter strings.
 - `src/gallery.ts` synchronizes gallery entries and creates description edits.
-- `src/toml-front-matter.ts` parses the TOML front-matter boundaries shared by
-  the editing helpers.
+- `src/toml-front-matter.ts` parses the TOML front matter with
+  `@decimalturn/toml-patch` and retains its Markdown boundaries for editing.
 - Feature tests live alongside the corresponding modules as
   `src/<module>.test.ts`.
 

@@ -1,3 +1,5 @@
+import { parse } from '@decimalturn/toml-patch'
+
 /**
  * A source-range replacement produced by a front-matter editing helper.
  */
@@ -17,7 +19,7 @@ export interface FrontMatterEdit {
 }
 
 /**
- * Parsed boundaries and lines for a document's TOML front matter.
+ * Parsed boundaries and values for a document's TOML front matter.
  */
 export interface TomlFrontMatter {
   /**
@@ -33,13 +35,17 @@ export interface TomlFrontMatter {
    */
   opening: string
   /**
-   * Detected newline sequence used to join the front-matter lines.
+   * Detected newline sequence used when patching the TOML content.
    */
   lineEnding: string
   /**
-   * Front-matter content split into lines, excluding both delimiters.
+   * TOML content between the Markdown front-matter delimiters.
    */
-  lines: string[]
+  content: string
+  /**
+   * Parsed top-level TOML values.
+   */
+  values: Record<string, unknown>
 }
 
 /**
@@ -47,14 +53,14 @@ export interface TomlFrontMatter {
  *
  * A UTF-8 byte-order mark before the opening delimiter and either LF or CRLF
  * line endings are supported. The delimiter text is retained so callers can
- * rebuild the front matter without changing its boundary formatting.
+ * rebuild the front matter without changing its boundary formatting. The TOML
+ * content is parsed with `@decimalturn/toml-patch`.
  *
  * @param source - Complete document to inspect.
  *
- * @returns Delimiters, line-ending style, content lines, and the source end
- *   offset.
+ * @returns Parsed values, delimiters, and source end offset.
  *
- * @throws If no opening and closing TOML front-matter delimiters are found.
+ * @throws If no opening/closing delimiters are found or the TOML is malformed.
  */
 export function parseTomlFrontMatter(source: string): TomlFrontMatter {
   const match =
@@ -72,12 +78,21 @@ export function parseTomlFrontMatter(source: string): TomlFrontMatter {
     0,
     match[0].length - content.length - closing.length
   )
+  const values: unknown = parse(content)
+  if (!isTomlTable(values)) {
+    throw new Error('Die TOML-Front-Matter muss eine Tabelle enthalten.')
+  }
 
   return {
     matchEnd: match[0].length,
     closing,
     opening,
     lineEnding: match[0].includes('\r\n') ? '\r\n' : '\n',
-    lines: content.split(/\r?\n/)
+    content,
+    values
   }
+}
+
+function isTomlTable(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
