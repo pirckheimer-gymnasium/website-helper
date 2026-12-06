@@ -18,3 +18,6 @@ build:
 
 test:
   npm run test
+
+link-cli: build
+  npm link
